@@ -1,0 +1,19 @@
+# UNCHARTED-Bench
+
+UNCHARTED-Bench is an independent research project for testing how applications and AI agents use tools, recover from failures, and report what happened. Each experiment pairs a small workload with a verifier that can check the result offline.
+
+## First experiment
+
+Can an agent complete a read-only lookup and leave enough evidence for someone else to verify the answer without calling the model again?
+
+The first milestone will use a fixed dataset and a Pydantic AI agent. The verifier must accept a reference answer, reject a plausible wrong answer, and reproduce its verdict from a saved trial without credentials. The agent's own verdict cannot override the verifier.
+
+## Evaluation method
+
+1. **Freeze the workload.** Record the fixture checksum, tool contract, prompt, software versions, and configuration before comparing runs.
+2. **Check the answer independently.** Keep reference values and server records outside the agent's writable workspace. Verify both the output and the required sequence of tool calls.
+3. **Preserve evidence.** Correlate the output, tool attempts, timing, and observed usage with a run ID. Retain failed attempts and mark missing measurements explicitly.
+4. **Regrade offline.** Use Harbor's separate verifier mode and built-in regrading to repeat the checks on saved artifacts. Include a deliberately incorrect result to demonstrate that the verifier detects the error.
+5. **Compare like runs.** Change one component at a time where possible. Report correctness alongside latency, usage, and retries.
+
+This repository currently contains the research outline. The workload and verifier are planned work.
