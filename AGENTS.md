@@ -58,6 +58,17 @@ Create files only as needed using the `domain-modeling` templates.
 - Keep PRs focused. Link relevant Bench issues, summarize evidence, checks
   and limitations, and leave approval and merge to the owner.
 
+## Owner Decision
+
+- Ask one question at a time using a native question card or, if unavailable,
+  in chat. State the recommendation, evidence, impact and trade-offs.
+- Offer **Agree**, **Disagree**, **Discuss**, **Request more evidence**,
+  **Request changes** or **Defer**. Agree accepts the recommendation. Wait
+  for an explicit answer. Keep private discussion out of PRs and Git history.
+- Separately, summarize PR checks, reviews and open risks. Ask “Are you ready
+  to merge this PR?” Offer **Ready for me to merge**, **Request changes**,
+  **Hold** or **Discuss**. Only the owner merges.
+
 ## Provenance
 
 All five skills come directly from [mattpocock/skills at
