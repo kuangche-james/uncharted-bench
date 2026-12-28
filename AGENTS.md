@@ -47,6 +47,10 @@ Create files only as needed using the `domain-modeling` templates.
   Record input versions, environment, commands, seeds where relevant, and
   results so others can reproduce them. Prefer deterministic offline checks
   against fixed examples where possible. Report uncertainty and failed runs.
+- Exploratory prototypes may omit automated tests. When a prototype informs
+  a research or architectural decision, record its inputs, environment,
+  procedure, results and limitations. Apply deterministic validation where
+  applicable. Keep throwaway prototype code outside the main branch.
 - Estimate cost and cap usage before runs. Obtain approval before paid calls,
   provisioning or sending data externally. Use sanitized inputs and a secret
   store or environment variables. Keep credentials and sensitive financial
