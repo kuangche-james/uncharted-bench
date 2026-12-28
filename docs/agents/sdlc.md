@@ -27,10 +27,21 @@ authorization remains valid within that scope.
    [PR template](../../.github/PULL_REQUEST_TEMPLATE.md). Identify a stacked
    base if applicable and distinguish agent checks from human verification.
 6. **Reconcile reviews.** Only the owner starts optional external reviews.
-   Where enabled, the owner can comment `@claude review` on a same-repository
-   PR. Group duplicate findings and retain their references. For each, explain
-   the impact and evidence, then propose a fix, rejection or accepted risk.
-   Verify fixes and flag stale reviews when the head changes.
+   Prefer a reviewer other than the primary author. For example, ask Claude
+   to review Codex’s work, Codex to review Claude’s, and either to review
+   Antigravity’s. The owner can choose any reviewer.
+
+   - **Claude.** Trigger the [review workflow](../../.github/workflows/claude.yml)
+     with a new top-level comment containing exactly `@claude review` on an
+     open PR from the same repository.
+   - **Codex.** Comment `@codex review` when GitHub code review is enabled
+     for the repository, or use a fresh Codex session.
+   - **Antigravity.** Use a fresh Antigravity review session.
+
+   Review the current revision independently. Record the reviewer, commit SHA,
+   findings and limitations. Group duplicates and retain their references.
+   Explain each finding’s impact and evidence, then propose a fix, rejection
+   or risk acceptance. Verify fixes and flag stale reviews when the head changes.
 7. **Owner Decision.** Follow the [questions below](#owner-decision) before
    handing off for merge.
 8. **After merge.** Verify the merged revision and linked issue status. Flag
