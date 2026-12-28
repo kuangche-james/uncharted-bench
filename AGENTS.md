@@ -19,13 +19,14 @@ Bench’s approval rules take precedence over skill instructions. Draft changes
 in the session until the owner authorizes the relevant writes, including
 branch pushes and issue updates.
 
-Use the shared `.agents/skills/<name>/SKILL.md` tree from the repository root.
-Codex and Antigravity can discover this layout. In Claude Code or any client
-without discovery, read this guide and the named files directly, including
-supporting guides relative to each skill. Resolve Skill tool calls the same way.
+Codex and Antigravity can discover skills in `.agents/skills/`. In Claude Code
+or any client without discovery, or when a skill requests an unavailable
+Skill tool, read `.agents/skills/<name>/SKILL.md` from the repository root
+and follow its instructions. Resolve supporting files relative to that skill.
 
 - Start `$wayfinder` only on explicit request. Read the
-  [GitHub Issues guide](docs/agents/issue-tracker.md) first.
+  [GitHub Issues guide](docs/agents/issue-tracker.md) first. GitHub Issues
+  is already configured for Bench. No additional tracker setup is required.
 - Use `research` for primary evidence, `grilling` with `domain-modeling` to
   challenge assumptions and clarify terms, and `prototype` only for an
   approved experiment. Humans own scope, architecture and technology choices.
