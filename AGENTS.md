@@ -34,6 +34,13 @@ and follow its instructions. Resolve supporting files relative to that skill.
   Colab Research Experiments). All seven decisions remain open. Keep M0-B
   (Engineering Foundation) separate. Planning alone authorizes no execution.
 
+## Domain glossary and architectural decisions
+
+Agents may propose terms and draft architecture decision records (ADRs).
+Terms and decisions become authoritative only after owner approval.
+Keep agreed terms in `GLOSSARY.md` and approved ADRs in `docs/adr/`.
+Create files only as needed using the `domain-modeling` templates.
+
 ## Evidence and collaboration
 
 - Cite primary sources and distinguish observations, hypotheses and decisions.
