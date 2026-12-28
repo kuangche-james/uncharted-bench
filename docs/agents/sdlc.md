@@ -1,0 +1,55 @@
+# From request to merge
+
+Adapted from [UNCHARTED-XO’s SDLC](https://github.com/kuangche-james/uncharted-xo/blob/5e8a93730a71098e9b81e58c4b484377b580834a/docs/agents/sdlc.md).
+Use the checks relevant to the change. A documentation edit needs no experiment.
+
+1. **Scope.** Read the request, [issue and prior decisions](issue-tracker.md).
+   Confirm the expected outcome and what the owner authorized. Keep planning,
+   experiment execution and implementation separate.
+2. **Work.** Start a focused branch from the intended base. Follow the
+   [coding standards](../../CODING_STANDARDS.md). Cite primary sources for
+   research claims. Use the domain-modeling skill’s formats for agreed terms
+   in `GLOSSARY.md` and significant decisions in `docs/adr/` as they arise.
+3. **Verify.** Check the diff and links. For behavior changes, test a known
+   success and failure. For experiments, verify a saved result independently
+   and record how to reproduce it. Report skipped checks and why.
+4. **Self-review.** Compare the diff with the request. Look for sensitive data,
+   unsupported conclusions and unintended cost. For executable changes, use
+   the [failure checklist](failure-path-check.md). Recheck fixes.
+5. **Open the PR.** Use a concise conventional title and the
+   [PR template](../../.github/PULL_REQUEST_TEMPLATE.md). Link related work,
+   identify a stacked base if any, and distinguish agent checks from human tests.
+6. **Reconcile reviews.** Only the owner starts optional external reviews.
+   Where enabled, the owner can comment `@claude review` on a same-repository
+   PR. Group duplicate findings and retain their references. For each, explain
+   the impact and evidence, then propose a fix, rejection or accepted risk.
+   Verify fixes and flag stale reviews when the head changes.
+7. **Owner Decision.** Follow the [questions below](#owner-decision) before
+   handing off for merge.
+8. **After merge.** Verify the merged revision and linked issue status. Flag
+   unresolved work and update records within the owner's authorization.
+
+## Owner Decision
+
+Use **P0** for critical failures such as exposed credentials, **P1** for other
+major defects such as invalid benchmark results, **P2** for non-blocking bugs
+or test gaps, and **P3** for minor polish.
+
+Ask about every P0/P1, even if fixed or disputed, plus security concerns,
+proposed risk acceptances and disputed findings at any severity. Ask one
+question at a time by native card or chat. Include the recommendation, evidence,
+impact, trade-offs and current resolution.
+
+Offer **Agree**, **Disagree**, **Discuss**, **Request more evidence**,
+**Request changes** or **Defer**. Agree accepts the stated recommendation.
+Wait for an explicit answer. Revisit discussion and evidence requests, leave
+deferred items open, and verify requested changes before returning. Keep
+private discussion out of PRs and Git history.
+
+Even without findings, show the live PR, reviewed SHA, checks, reviews,
+remaining risks and proposed squash title and body. Refresh after edits.
+Ask separately, “Are you ready to merge this PR?” Offer **Ready for me to
+merge**, **Request changes**, **Hold** or **Discuss**. Hold pauses work.
+Only the owner performs the merge.
+
+See [example decisions](owner-decision.md).

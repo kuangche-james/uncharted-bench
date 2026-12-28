@@ -55,19 +55,14 @@ Create files only as needed using the `domain-modeling` templates.
   provisioning or sending data externally. Use sanitized inputs and a secret
   store or environment variables. Keep credentials and sensitive financial
   data out of commits, prompts, logs, issues and PRs.
-- Keep PRs focused. Link relevant Bench issues, summarize evidence, checks
-  and limitations, and leave approval and merge to the owner.
 
-## Owner Decision
+## Review and Owner Decision
 
-- Ask one question at a time using a native question card or, if unavailable,
-  in chat. State the recommendation, evidence, impact and trade-offs.
-- Offer **Agree**, **Disagree**, **Discuss**, **Request more evidence**,
-  **Request changes** or **Defer**. Agree accepts the recommendation. Wait
-  for an explicit answer. Keep private discussion out of PRs and Git history.
-- Separately, summarize PR checks, reviews and open risks. Ask “Are you ready
-  to merge this PR?” Offer **Ready for me to merge**, **Request changes**,
-  **Hold** or **Discuss**. Only the owner merges.
+Follow the [SDLC](docs/agents/sdlc.md) from intake through handoff. Apply
+[Bench coding standards](CODING_STANDARDS.md) when implementing and reviewing
+changes. Check reproducibility, independent verification and failure handling.
+Ask the owner [one decision at a time](docs/agents/sdlc.md#owner-decision).
+Only the owner merges.
 
 ## Provenance
 
