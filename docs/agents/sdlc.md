@@ -21,9 +21,11 @@ authorization remains valid within that scope.
 4. **Self-review.** Compare the diff with the request. Look for sensitive data,
    unsupported conclusions and unintended cost. For executable changes, use
    the [failure checklist](failure-path-check.md). Recheck fixes.
-5. **Open the PR.** Use a concise conventional title and the
-   [PR template](../../.github/PULL_REQUEST_TEMPLATE.md). Link related work,
-   identify a stacked base if any, and distinguish agent checks from human tests.
+5. **Open the PR.** Keep each PR focused on one coherent change. Link relevant
+   Bench issues and summarize evidence, verification results and limitations.
+   Use a concise conventional title and the
+   [PR template](../../.github/PULL_REQUEST_TEMPLATE.md). Identify a stacked
+   base if applicable and distinguish agent checks from human verification.
 6. **Reconcile reviews.** Only the owner starts optional external reviews.
    Where enabled, the owner can comment `@claude review` on a same-repository
    PR. Group duplicate findings and retain their references. For each, explain
