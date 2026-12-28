@@ -49,7 +49,9 @@ and follow its instructions. Resolve supporting files relative to that skill.
 
 ## Provenance
 
-The five directories match [UNCHARTED-XO at
-`5e8a93730a71098e9b81e58c4b484377b580834a`](https://github.com/kuangche-james/uncharted-xo/tree/5e8a93730a71098e9b81e58c4b484377b580834a/.agents/skills).
-Each includes Matt Pocock's MIT license and a `SOURCE` link to its pinned
-revision in [mattpocock/skills](https://github.com/mattpocock/skills).
+All five skills come directly from [mattpocock/skills at
+`a4351dd7ce7ab86cc94a183efb05abaccbae2470`](https://github.com/mattpocock/skills/tree/a4351dd7ce7ab86cc94a183efb05abaccbae2470/skills),
+including the supporting guides and `agents/openai.yaml` files. Each directory
+also includes a copy of the upstream MIT license and a `SOURCE` link to its
+pinned path. When updating, verify the files against upstream and refresh
+the revision here and in all five links.
