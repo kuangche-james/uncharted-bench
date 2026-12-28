@@ -3,6 +3,11 @@
 Adapted from [UNCHARTED-XO’s SDLC](https://github.com/kuangche-james/uncharted-xo/blob/5e8a93730a71098e9b81e58c4b484377b580834a/docs/agents/sdlc.md).
 Use the checks relevant to the change. A documentation edit needs no experiment.
 
+The approval rules in [AGENTS.md](../../AGENTS.md) apply throughout this
+workflow. Perform only actions within the owner's authorized scope, including
+repository writes, branch pushes, issue updates and PR creation. Existing
+authorization remains valid within that scope.
+
 1. **Scope.** Read the request, [issue and prior decisions](issue-tracker.md).
    Confirm the expected outcome and what the owner authorized. Keep planning,
    experiment execution and implementation separate.
