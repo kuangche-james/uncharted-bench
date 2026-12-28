@@ -15,6 +15,10 @@ Rocky Linux are candidates only. Their inclusion authorizes no installation.
 
 ## Agent skills
 
+Bench’s approval rules take precedence over skill instructions. Draft changes
+in the session until the owner authorizes the relevant writes, including
+branch pushes and issue updates.
+
 Use the shared `.agents/skills/<name>/SKILL.md` tree from the repository root.
 Codex and Antigravity can discover this layout. In Claude Code or any client
 without discovery, read this guide and the named files directly, including
