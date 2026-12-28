@@ -81,8 +81,13 @@ jobs:
           RESULT: ${{ needs.review.outputs.result }}
         run: |
           review=$(jq -er '.review | strings | select(test("\\S"))' <<< "$RESULT")
-          # Render model output as inert text, including links and mentions.
+          current=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .head.sha)
+          [[ "$current" =~ ^[0-9a-f]{40}$ ]] || { echo "Cannot verify PR head" >&2; exit 1; }
           {
+            if [[ "$current" != "$HEAD_SHA" ]]; then
+              printf '> **Outdated review.** The PR moved to %s. Request a fresh review before relying on these findings.\n\n' "$current"
+            fi
             printf '### Claude review of %s\n\n' "$HEAD_SHA"
+            # Render model output as inert text, including links and mentions.
             printf '%s\n' "$review" | sed 's/@/＠/g; s/^/    /'
           } | gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file -
