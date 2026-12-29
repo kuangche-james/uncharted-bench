@@ -55,8 +55,17 @@ Create files only as needed using the `domain-modeling` templates.
   provisioning or sending data externally. Use sanitized inputs and a secret
   store or environment variables. Keep credentials and sensitive financial
   data out of commits, prompts, logs, issues and PRs.
-- Keep PRs focused. Link relevant Bench issues, summarize evidence, checks
-  and limitations, and leave approval and merge to the owner.
+
+## Review and Owner Decision
+
+Follow the [SDLC](docs/agents/sdlc.md) from intake through handoff.
+Keep PRs focused, link relevant Bench issues, and summarize evidence,
+verification results and limitations as described in SDLC Step 5.
+Apply
+[Bench coding standards](CODING_STANDARDS.md) when implementing and reviewing
+changes. Check reproducibility, independent verification and failure handling.
+Ask the owner [one decision at a time](docs/agents/sdlc.md#owner-decision).
+Only the owner merges.
 
 ## Provenance
 
