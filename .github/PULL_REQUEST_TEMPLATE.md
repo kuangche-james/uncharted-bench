@@ -6,6 +6,8 @@
 
 <!-- Checks, results, reproduction steps where relevant, and skips with reasons. -->
 
+- Failure paths covered or untested, with reasons (if applicable):
+
 ## Reviews
 
 <!-- Self-review, external reviews, fixes and open findings. -->
