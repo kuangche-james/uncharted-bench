@@ -58,7 +58,10 @@ Create files only as needed using the `domain-modeling` templates.
 
 ## Review and Owner Decision
 
-Follow the [SDLC](docs/agents/sdlc.md) from intake through handoff. Apply
+Follow the [SDLC](docs/agents/sdlc.md) from intake through handoff.
+Keep PRs focused, link relevant Bench issues, and summarize evidence,
+verification results and limitations as described in SDLC Step 5.
+Apply
 [Bench coding standards](CODING_STANDARDS.md) when implementing and reviewing
 changes. Check reproducibility, independent verification and failure handling.
 Ask the owner [one decision at a time](docs/agents/sdlc.md#owner-decision).
