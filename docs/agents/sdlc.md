@@ -31,9 +31,12 @@ authorization remains valid within that scope.
    to review Codex’s work, Codex to review Claude’s, and either to review
    Antigravity’s. The owner can choose any reviewer.
 
-   - **Claude.** Trigger the [review workflow](../../.github/workflows/claude.yml)
-     with a new top-level comment containing exactly `@claude review` on an
-     open PR from the same repository.
+   - **Claude.** The repository owner can trigger the
+     [review workflow](../../.github/workflows/claude.yml) by posting a new
+     top-level comment containing exactly `@claude review` or
+     `@claude review this PR` on an open PR from the same repository.
+     GitHub must identify the commenter as `OWNER`. Organization membership
+     alone is insufficient.
    - **Codex.** Comment `@codex review` when GitHub code review is enabled
      for the repository, or use a fresh Codex session.
    - **Antigravity.** Use a fresh Antigravity review session.
