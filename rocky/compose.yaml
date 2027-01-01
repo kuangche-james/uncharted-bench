@@ -1,0 +1,38 @@
+# From the repository root, with a notebook that still holds its saved outputs:
+#   export NOTEBOOK=private/notebook-01.ipynb
+#   docker compose -f rocky/compose.yaml run --build --rm check
+#   docker compose -f rocky/compose.yaml down
+name: bench-rocky
+
+services:
+  check:
+    build:
+      context: ..
+      dockerfile: rocky/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - type: bind
+        source: ../${NOTEBOOK:?Set NOTEBOOK to a path inside this repository}
+        target: /input/notebook.ipynb
+        read_only: true
+        bind:
+          create_host_path: false
+    networks: [offline]
+
+  db:
+    image: pgvector/pgvector:pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
+    environment:
+      # No password: only the check container can reach this temporary database.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    tmpfs: [/var/lib/postgresql]
+    healthcheck:
+      test: [CMD, pg_isready, --username=postgres, --host=127.0.0.1]
+      interval: 1s
+      retries: 30
+    networks: [offline]
+
+networks:
+  offline:
+    internal: true # no internet access while the checks run
