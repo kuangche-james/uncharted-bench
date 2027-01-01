@@ -56,6 +56,37 @@ Create files only as needed using the `domain-modeling` templates.
   store or environment variables. Keep credentials and sensitive financial
   data out of commits, prompts, logs, issues and PRs.
 
+## Publishing results
+
+This repository is public, and deleting a file does not remove it from Git
+history. Commit only what `scripts/sanitize_results.py` wrote.
+
+Once per clone, turn on the commit hook: `git config core.hooksPath scripts/hooks`.
+It checks the staged files. CI runs the same checks again.
+
+1. Put `manifest.json`, `runs.jsonl` and `calls.jsonl` in `private/raw/RUN_ID/`.
+   Git ignores `private/`.
+2. Optionally list names and usernames to block in `private/blocked-terms.txt`,
+   one per line. No pattern can recognize them.
+3. Run `uv run --locked --only-group dev scripts/sanitize_results.py sanitize RUN_ID`.
+   It writes runs to `results/`, model calls to `raw/`, and billed cost,
+   calculated values, expected answers and withheld cases to `private/`.
+   `results/` and `private/` hold the same rows as JSONL, to review and scan, and
+   as Parquet, to analyze. If any check fails, it writes nothing.
+4. Read the unknown fields it names. Add a field to the models only when it is
+   safe to publish.
+
+A case is withheld unless `published-cases.json` lists it under its case set.
+Only the owner decides to list a case, and sealed holdouts are never listed.
+
+**If something leaks:**
+
+1. Revoke the credential first. Do not wait for the history cleanup.
+2. Tell the owner. Remove the file, and rewrite history if the owner agrees.
+3. If a holdout leaked, retire it and write a new one.
+4. Add the missed pattern and a test for it. Never paste the leaked value
+   into an issue, commit or PR.
+
 ## Review and Owner Decision
 
 Follow the [SDLC](docs/agents/sdlc.md) from intake through handoff.
