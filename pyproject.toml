@@ -26,6 +26,11 @@ notebooks = [
     "psycopg[binary]==3.3.11",
     "pydantic-ai-slim[openrouter]==2.85.0",
 ]
+# replay/replay.py, which sends spans to Promptfoo. Promptfoo itself is pinned in replay/package-lock.json.
+replay = [
+    "opentelemetry-exporter-otlp-proto-http==1.46.2",
+    "opentelemetry-sdk==1.46.2",
+]
 # Notebook 01, which is not committed, and rocky/check.py.
 pricing = ["quantlib==1.44.1"]
 

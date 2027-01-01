@@ -1,0 +1,11 @@
+{
+  "name": "uncharted-bench-replay",
+  "description": "Pins Promptfoo, which replays saved results offline",
+  "private": true,
+  "dependencies": {
+    "promptfoo": "0.128.0"
+  },
+  "overrides": {
+    "glob": "15.0.21"
+  }
+}
