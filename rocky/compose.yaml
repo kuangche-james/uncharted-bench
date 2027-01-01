@@ -1,5 +1,5 @@
 # From the repository root, with a notebook that still holds its saved outputs:
-#   export NOTEBOOK=private/notebook-01.ipynb
+#   export NOTEBOOK=notebooks/edition-01/01_financial_decision_architecture.ipynb
 #   docker compose -f rocky/compose.yaml run --build --rm check
 #   docker compose -f rocky/compose.yaml down
 name: bench-rocky

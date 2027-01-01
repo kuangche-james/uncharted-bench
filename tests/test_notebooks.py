@@ -1,5 +1,6 @@
-"""Run each committed notebook in simulation mode, with no key and no network names."""
+"""Rerun notebook 01 against its saved outputs, and the others in simulation mode, with no key and no network names."""
 
+import copy
 import json
 import os
 import re
@@ -10,8 +11,11 @@ import pytest
 from nbclient import NotebookClient
 from nbclient.exceptions import CellExecutionError
 
+from test_rocky_check import check
+
 FOLDER = Path(__file__).parent.parent / "notebooks"
-NOTEBOOKS = sorted(FOLDER.rglob("*.ipynb"))
+PRICING = FOLDER / "edition-01" / "01_financial_decision_architecture.ipynb"  # calls no model, keeps its Colab outputs
+NOTEBOOKS = sorted(set(FOLDER.rglob("*.ipynb")) - {PRICING})
 SECRET = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL", re.IGNORECASE)
 # Runs first in the kernel. PostgreSQL still works because it uses a local socket.
 NO_NETWORK = """
@@ -22,7 +26,8 @@ socket.getaddrinfo = _blocked
 """
 
 
-def run(notebook, folder, monkeypatch):
+def execute(notebook, folder, monkeypatch):
+    """Return the notebook's own cells with their new outputs."""
     for name in list(os.environ):
         if SECRET.search(name):
             monkeypatch.delenv(name)
@@ -30,7 +35,11 @@ def run(notebook, folder, monkeypatch):
     notebook.cells = [c for c in notebook.cells if not c.source.startswith("%pip")]  # uv installs these
     notebook.cells.insert(0, nbformat.v4.new_code_cell(NO_NETWORK))
     NotebookClient(notebook, timeout=300, kernel_name="python3", resources={"metadata": {"path": str(folder)}}).execute()
-    return "".join(o.get("text", "") for c in notebook.cells for o in c.get("outputs", []))
+    return notebook.cells[1:]
+
+
+def run(notebook, folder, monkeypatch):
+    return "".join(o.get("text", "") for c in execute(notebook, folder, monkeypatch) for o in c.get("outputs", []))
 
 
 def test_notebooks_are_found():
@@ -51,6 +60,20 @@ def test_simulated_run(path, tmp_path, monkeypatch):
     assert "SIMULATED" in printed
     assert "PASS" in printed
     assert not re.findall(r"^FAIL.*", printed, re.MULTILINE)
+
+
+def test_pricing_notebook_repeats_its_saved_run(tmp_path, monkeypatch):
+    saved = nbformat.read(PRICING, as_version=4)
+    assert not any(c.metadata for c in saved.cells), "Colab metadata names the person who ran it"
+
+    new = execute(copy.deepcopy(saved), tmp_path, monkeypatch)
+    saved = [c for c in saved.cells if not c.source.startswith("%pip")]
+    different, lines = check.compare(saved, new)
+    assert lines and not different
+
+    table = next(o for c in saved for o in c.get("outputs", []) if "0.25566519" in o.get("text", ""))
+    table["text"] = table["text"].replace("0.25566519", "0.25566619")
+    assert check.compare(saved, new)[0], "A changed NPV must be caught"
 
 
 def test_wrong_expected_answer_is_caught(tmp_path, monkeypatch):

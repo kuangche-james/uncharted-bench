@@ -24,7 +24,7 @@ You need [uv](https://docs.astral.sh/uv/), Git, curl, PostgreSQL and Node.js 22.
 
 ```sh
 npm ci --ignore-scripts --prefix replay # Promptfoo
-uv run --locked --all-groups pytest   # notebooks in simulation mode, and tests of the security checks
+uv run --locked --all-groups pytest   # notebook 01 against its saved outputs, the others in simulation mode, and the script tests
 scripts/security-checks               # Ruff, pip-audit, npm audit, gitleaks and zizmor
 ```
 
@@ -43,10 +43,10 @@ To replay a real run, name its folder in `private/raw/`. Add `--spans FILE` to s
 
 ## Rebuild on Rocky Linux
 
-With Docker, this reruns a notebook on Rocky Linux 10 with Python 3.14, compares it with the outputs saved in it, and writes and reads vectors in PostgreSQL with pgvector. The checks run without internet access. Notebook 01 is not public yet, so put your own copy in `private/`, which Git ignores.
+With Docker, this reruns a notebook on Rocky Linux 10 with Python 3.14, compares it with the outputs saved in it, and writes and reads vectors in PostgreSQL with pgvector. The checks run without internet access.
 
 ```sh
-export NOTEBOOK=private/notebook-01.ipynb
+export NOTEBOOK=notebooks/edition-01/01_financial_decision_architecture.ipynb
 docker compose -f rocky/compose.yaml run --build --rm check
 docker compose -f rocky/compose.yaml down
 ```

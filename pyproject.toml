@@ -31,7 +31,7 @@ replay = [
     "opentelemetry-exporter-otlp-proto-http==1.46.2",
     "opentelemetry-sdk==1.46.2",
 ]
-# Notebook 01, which is not committed, and rocky/check.py.
+# Notebook 01 and rocky/check.py.
 pricing = ["quantlib==1.44.1"]
 
 [tool.ruff.lint]
