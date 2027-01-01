@@ -50,11 +50,22 @@ def compare(saved_cells, new_cells):
 
 
 def check_notebook(path):
-    notebook = nbformat.read(path, as_version=4)
-    notebook.cells = [c for c in notebook.cells if c.cell_type == "code" and not c.source.startswith("%pip")]
-    saved = copy.deepcopy(notebook.cells)
-    with tempfile.TemporaryDirectory() as folder:
-        NotebookClient(notebook, timeout=300, kernel_name="python3", resources={"metadata": {"path": folder}}).execute()
+    started = 0
+
+    def count(**_):
+        nonlocal started
+        started += 1
+
+    try:
+        notebook = nbformat.read(path, as_version=4)
+        notebook.cells = [c for c in notebook.cells if c.cell_type == "code" and not c.source.startswith("%pip")]
+        saved = copy.deepcopy(notebook.cells)
+        with tempfile.TemporaryDirectory() as folder:
+            NotebookClient(notebook, timeout=300, kernel_name="python3", on_cell_start=count,
+                           resources={"metadata": {"path": folder}}).execute()
+    except Exception as error:  # the message can hold the private cell and its values, so name only the type
+        print(f"Notebook: stopped at cell {started} with {type(error).__name__}. Run the notebook itself for details.")
+        return False
 
     different, lines = compare(saved, notebook.cells)
     print(f"Notebook: {lines} saved lines compared, cells that differ: {different or 'none'}")

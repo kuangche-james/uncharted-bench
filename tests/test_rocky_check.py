@@ -1,8 +1,9 @@
-"""The comparison in rocky/check.py must accept rounding and reject a real change."""
+"""rocky/check.py must accept rounding, reject a real change, and keep private content out of its output."""
 
 import importlib.util
 from pathlib import Path
 
+import nbformat
 import pytest
 
 spec = importlib.util.spec_from_file_location("rocky_check", Path(__file__).parent.parent / "rocky" / "check.py")
@@ -20,3 +21,14 @@ spec.loader.exec_module(check)
 ])
 def test_same(saved, new, expected):
     assert check.same(saved, new) is expected
+
+
+@pytest.mark.parametrize("source", ["price = 123.456\nraise ValueError(price)", "price = 123.456\nprice +"])
+def test_failed_cell_prints_no_private_content(source, tmp_path, capfd):
+    path = tmp_path / "private.ipynb"
+    cells = [nbformat.v4.new_code_cell("x = 1"), nbformat.v4.new_code_cell(source)]
+    nbformat.write(nbformat.v4.new_notebook(cells=cells), path)
+    assert check.check_notebook(path) is False
+    printed = "".join(capfd.readouterr())
+    assert "stopped at cell 2 with CellExecutionError" in printed
+    assert "price" not in printed and "123.456" not in printed

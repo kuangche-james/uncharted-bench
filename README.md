@@ -34,6 +34,7 @@ CI runs both on every pull request, and adds CodeQL. The first run downloads the
 With Docker, this reruns a notebook on Rocky Linux 10 with Python 3.14, compares it with the outputs saved in it, and writes and reads vectors in PostgreSQL with pgvector. The checks run without internet access. Notebook 01 is not public yet, so put your own copy in `private/`, which Git ignores.
 
 ```sh
-NOTEBOOK=private/notebook-01.ipynb docker compose -f rocky/compose.yaml run --build --rm check
+export NOTEBOOK=private/notebook-01.ipynb
+docker compose -f rocky/compose.yaml run --build --rm check
 docker compose -f rocky/compose.yaml down
 ```
