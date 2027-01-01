@@ -1,0 +1,5 @@
+rules:
+  dangerous-triggers:
+    ignore:
+      # Starts only on the owner's exact comment, and never checks out or runs the PR's code.
+      - claude.yml
