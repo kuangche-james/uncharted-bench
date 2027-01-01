@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Security checks shared by CI and the security-gate skill. Needs uv, git and curl, and no credentials.
+# Security checks shared by CI and the security-gate skill. Needs uv, git, curl and npm, and no credentials.
 #
 #   scripts/security-checks              run every check
 #   scripts/security-checks ruff zizmor  run only these
@@ -57,6 +57,15 @@ check_pip_audit() {
     tool pip-audit --progress-spinner off --disable-pip --require-hashes -r "$tmp/requirements.txt"
 }
 
+check_npm_audit() {
+  local lock failed=0
+  while IFS= read -r -d '' lock; do
+    echo "$lock"
+    npm audit --package-lock-only --prefix "$(dirname "$lock")" || failed=1
+  done < <(git ls-files -z --cached --others --exclude-standard -- package-lock.json '*/package-lock.json')
+  return "$failed"
+}
+
 # Copy every file Git would commit, and no ignored ones. Links stay links.
 copy_files() {
   [[ -d "$tmp/files" ]] && return 0
@@ -99,7 +108,7 @@ check_zizmor() {
   tool zizmor --offline --no-progress --config "$home/.github/zizmor.yml" .github
 }
 
-all=(ruff pip-audit gitleaks results zizmor)
+all=(ruff pip-audit npm-audit gitleaks results zizmor)
 [[ $# -gt 0 ]] || set -- "${all[@]}"
 for name in "$@"; do
   [[ " ${all[*]} staged " == *" $name "* ]] || { echo "Unknown check: $name. Choose from: ${all[*]} staged" >&2; exit 2; }

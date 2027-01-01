@@ -103,6 +103,14 @@ def test_pip_audit_rejects_a_vulnerable_package(repo):
     assert code == 1 and "jinja2" in output.lower()
 
 
+def test_npm_audit_rejects_a_vulnerable_package(repo):
+    (repo / "page").mkdir()
+    (repo / "page" / "package.json").write_text('{"name": "bad", "version": "0.0.0", "dependencies": {"lodash": "4.17.4"}}')
+    subprocess.run(["npm", "install", "--package-lock-only", "--no-audit"], cwd=repo / "page", check=True, capture_output=True)
+    code, output = check(repo, "npm-audit")
+    assert code == 1 and "lodash" in output
+
+
 def test_pip_audit_needs_a_lockfile(repo):
     code, output = check(repo, "pip-audit")
     assert code == 1 and "uv.lock is missing" in output

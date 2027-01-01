@@ -1,0 +1,79 @@
+{
+  "about": "Invented evidence, not a benchmark result. Run 1 is right. Run 2 is a plausible error: it holds the payment for the wrong reason.",
+  "manifest": {
+    "run_id": "example"
+  },
+  "cases": {
+    "X1": {
+      "records": [
+        {
+          "id": "N-1",
+          "text": "The coupon notice for 5 May was received after the record date."
+        }
+      ]
+    }
+  },
+  "labels": {
+    "X1": {
+      "action": "hold",
+      "reason": "late_notice",
+      "required_citations": [
+        "N-1"
+      ]
+    }
+  },
+  "runs": [
+    {
+      "case": "X1",
+      "route": "P3",
+      "evidence": "supplied",
+      "model": "example/model",
+      "call_ids": [
+        "call-1"
+      ],
+      "npv": null,
+      "result": "verified"
+    },
+    {
+      "case": "X1",
+      "route": "P3",
+      "evidence": "supplied",
+      "model": "example/model",
+      "call_ids": [
+        "call-2"
+      ],
+      "npv": null,
+      "result": "wrong reason"
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "call-1",
+      "check_id": "llm",
+      "endpoint": "chat/completions",
+      "model": "example/model",
+      "outcome": "ok",
+      "returned_model": "example/model-1",
+      "started_at": "2026-01-02T03:04:05+00:00",
+      "latency_s": 1.25,
+      "input_tokens": 90,
+      "output_tokens": 40,
+      "request": "{\"model\": \"example/model\", \"messages\": [{\"role\": \"user\", \"content\": \"Should the coupon be paid?\\n\\nRecords:\\n[N-1] The coupon notice for 5 May was received after the record date.\\n[N-2] The holder's address was updated in March.\"}]}",
+      "reply": "{\"model\": \"example/model-1\", \"choices\": [{\"message\": {\"role\": \"assistant\", \"content\": \"{\\\"action\\\": \\\"hold\\\", \\\"reason\\\": \\\"late_notice\\\", \\\"record_ids\\\": [\\\"N-1\\\"], \\\"explanation\\\": [\\\"The notice came after the record date.\\\"]}\"}}], \"usage\": {\"prompt_tokens\": 90, \"completion_tokens\": 40}}"
+    },
+    {
+      "call_id": "call-2",
+      "check_id": "llm",
+      "endpoint": "chat/completions",
+      "model": "example/model",
+      "outcome": "ok",
+      "returned_model": "example/model-1",
+      "started_at": "2026-01-02T03:05:05+00:00",
+      "latency_s": 2.5,
+      "input_tokens": 90,
+      "output_tokens": 45,
+      "request": "{\"model\": \"example/model\", \"messages\": [{\"role\": \"user\", \"content\": \"Should the coupon be paid?\\n\\nRecords:\\n[N-1] The coupon notice for 5 May was received after the record date.\\n[N-2] The holder's address was updated in March.\"}]}",
+      "reply": "{\"model\": \"example/model-1\", \"choices\": [{\"message\": {\"role\": \"assistant\", \"content\": \"{\\\"action\\\": \\\"hold\\\", \\\"reason\\\": \\\"address_changed\\\", \\\"record_ids\\\": [\\\"N-1\\\", \\\"N-2\\\"], \\\"explanation\\\": [\\\"The holder's address changed in March.\\\"]}\"}}], \"usage\": {\"prompt_tokens\": 90, \"completion_tokens\": 45}}"
+    }
+  ]
+}

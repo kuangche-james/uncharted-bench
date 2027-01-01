@@ -20,14 +20,26 @@ This repository currently contains the research outline. The workload and verifi
 
 ## Run the checks
 
-You need [uv](https://docs.astral.sh/uv/), Git, curl and PostgreSQL. No key or account is needed, and no model is called.
+You need [uv](https://docs.astral.sh/uv/), Git, curl, PostgreSQL and Node.js 22.22.2 or later with npm. No key or account is needed, and no model is called.
 
 ```sh
+npm ci --ignore-scripts --prefix replay # Promptfoo
 uv run --locked --all-groups pytest   # notebooks in simulation mode, and tests of the security checks
-scripts/security-checks               # Ruff, pip-audit, gitleaks and zizmor
+scripts/security-checks               # Ruff, pip-audit, npm audit, gitleaks and zizmor
 ```
 
-CI runs both on every pull request, and adds CodeQL. The first run downloads the pinned tools, and pip-audit reads public vulnerability data.
+CI runs both on every pull request, and adds CodeQL. The first run downloads the pinned tools, and pip-audit and npm audit read public vulnerability data.
+
+## Replay a saved result
+
+Promptfoo reads saved LLM answers again and grades them, without a model call or a key. After the first run, which downloads gitleaks, it needs no internet access. The script then checks that Promptfoo's trace holds one OpenTelemetry span for each saved call, with the same model, tokens and time. The example is invented: one right answer and one plausible error.
+
+```sh
+npm ci --ignore-scripts --prefix replay
+uv run --locked --group replay replay/replay.py
+```
+
+To replay a real run, name its folder in `private/raw/`. Add `--spans FILE` to save the sanitized spans. They hold no prompts, replies, labels or case names, but keep those of unpublished cases private.
 
 ## Rebuild on Rocky Linux
 
