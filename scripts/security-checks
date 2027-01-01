@@ -3,14 +3,15 @@
 #
 #   scripts/security-checks              run every check
 #   scripts/security-checks ruff zizmor  run only these
+#   scripts/security-checks staged       check what the next commit holds (the commit hook runs this)
+#   scripts/security-checks --scan-folder FOLDER REPORT
+#                                        gitleaks only, JSON report without the secrets (the sanitizer runs this)
 #
 # It checks the Git repository you run it from. Exit status: 0 all passed, 1 a check failed, 2 wrong usage.
 # CodeQL runs only in .github/workflows/ci.yml.
 set -uo pipefail
 
 home=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-target=$(git rev-parse --show-toplevel) || exit 2
-cd "$target" || exit 2
 tmp=$(mktemp -d) || exit 2
 trap 'rm -rf "$tmp"' EXIT
 
@@ -37,12 +38,47 @@ find_gitleaks() {
   tar -xzf "$archive" -C "$tmp" gitleaks && mkdir -p "$home/.tools" && mv "$tmp/gitleaks" "$gitleaks"
 }
 
+if [[ "${1:-}" == --scan-folder ]]; then
+  [[ $# -eq 3 && -d "$2" ]] || exit 2
+  find_gitleaks || exit 2
+  "$gitleaks" dir --config "$home/.gitleaks.toml" --redact --no-banner --log-level error --ignore-gitleaks-allow \
+    --exit-code 1 --report-format json --report-path "$3" "$2"
+  exit
+fi
+
+target=$(git rev-parse --show-toplevel) || exit 2
+cd "$target" || exit 2
+
 check_ruff() { tool ruff check --no-cache --config "$home/pyproject.toml" .; }
 
 check_pip_audit() {
   [[ -f uv.lock ]] || { echo "uv.lock is missing" >&2; return 1; }
   uv export --quiet --locked --all-groups --no-emit-project --format requirements-txt -o "$tmp/requirements.txt" > /dev/null &&
     tool pip-audit --progress-spinner off --disable-pip --require-hashes -r "$tmp/requirements.txt"
+}
+
+# Copy every file Git would commit, and no ignored ones. Links stay links.
+copy_files() {
+  [[ -d "$tmp/files" ]] && return 0
+  mkdir "$tmp/files"
+  git ls-files -z --cached --others --exclude-standard | while IFS= read -r -d '' file; do
+    [[ -f "$file" || -L "$file" ]] || continue
+    mkdir -p "$tmp/files/$(dirname "$file")" && cp -P "$file" "$tmp/files/$file" || exit 1
+  done
+}
+
+check_results() {
+  copy_files && tool python "$home/scripts/sanitize_results.py" check "$tmp/files"
+}
+
+# The staged content can differ from the files in the folder, so read it from Git's index.
+check_staged() {
+  find_gitleaks || return 1
+  local failed=0
+  mkdir "$tmp/staged" && git checkout-index --all --prefix="$tmp/staged/" || return 1
+  tool python "$home/scripts/sanitize_results.py" check "$tmp/staged" || failed=1
+  "$gitleaks" dir --config "$home/.gitleaks.toml" --redact --no-banner --log-level warn --verbose "$tmp/staged" || failed=1
+  return "$failed"
 }
 
 check_gitleaks() {
@@ -53,11 +89,7 @@ check_gitleaks() {
   echo "History:"
   "$gitleaks" git "${options[@]}" --log-opts=--all . || failed=1
   echo "Files, including uncommitted ones:"
-  mkdir "$tmp/files"
-  git ls-files -z --cached --others --exclude-standard | while IFS= read -r -d '' file; do
-    [[ -f "$file" && ! -L "$file" ]] || continue
-    mkdir -p "$tmp/files/$(dirname "$file")" && cp "$file" "$tmp/files/$file" || exit 1
-  done || return 1
+  copy_files || return 1
   "$gitleaks" dir "${options[@]}" "$tmp/files" || failed=1
   return "$failed"
 }
@@ -67,10 +99,10 @@ check_zizmor() {
   tool zizmor --offline --no-progress --config "$home/.github/zizmor.yml" .github
 }
 
-all=(ruff pip-audit gitleaks zizmor)
+all=(ruff pip-audit gitleaks results zizmor)
 [[ $# -gt 0 ]] || set -- "${all[@]}"
 for name in "$@"; do
-  [[ " ${all[*]} " == *" $name "* ]] || { echo "Unknown check: $name. Choose from: ${all[*]}" >&2; exit 2; }
+  [[ " ${all[*]} staged " == *" $name "* ]] || { echo "Unknown check: $name. Choose from: ${all[*]} staged" >&2; exit 2; }
 done
 
 failures=()
