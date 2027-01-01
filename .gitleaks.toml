@@ -1,0 +1,49 @@
+title = "UNCHARTED-Bench secrets and billing identifiers"
+
+# Keep every default gitleaks rule and add the ones below.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "openrouter-api-key"
+description = "OpenRouter API key"
+regex = '''\bsk-or-(?:v\d+-)?[A-Za-z0-9]{32,}\b'''
+keywords = ["sk-or-"]
+
+[[rules]]
+id = "openrouter-generation-id"
+description = "OpenRouter generation ID, which links a call to a billed account"
+regex = '''\bgen-\d{10}-[A-Za-z0-9]{16,}\b'''
+keywords = ["gen-"]
+
+[[rules]]
+id = "provider-account-id"
+description = "Provider user, organization, project or workspace ID"
+regex = '''\b(?:user|org|proj|wrkspc|acct)[_-][A-Za-z0-9]{16,}\b'''
+keywords = ["user_", "user-", "org_", "org-", "proj_", "proj-", "wrkspc_", "wrkspc-", "acct_", "acct-"]
+
+[[rules.allowlists]]
+description = "Ordinary lowercase names such as user_authentication_service"
+regexes = ['''^[a-z]+[_-][a-z]+$''']
+
+[[rules]]
+id = "stripe-billing-id"
+description = "Stripe customer, invoice, subscription, charge or payment ID"
+regex = '''\b(?:cus|in|sub|ch|pi|pm)_[A-Za-z0-9]{14,}\b'''
+keywords = ["cus_", "in_", "sub_", "ch_", "pi_", "pm_"]
+
+[[rules.allowlists]]
+description = "Ordinary lowercase names such as user_authentication_service"
+regexes = ['''^[a-z]+[_-][a-z]+$''']
+
+[[rules]]
+id = "gcp-billing-account"
+description = "Google Cloud billing account ID"
+regex = '''\b[0-9A-F]{6}-[0-9A-F]{6}-[0-9A-F]{6}\b'''
+
+[[rules]]
+id = "cloud-account-id"
+description = "AWS account, Azure subscription or Google Cloud project number next to its label"
+regex = '''(?i)\b(?:aws[_ -]?account(?:[_ -]?id)?|account[_ -]?id|subscription[_ -]?id|project[_ -]?number)\b["']?\s*[:=]\s*["']?(\d{10,12}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\b'''
+secretGroup = 1
+keywords = ["account", "subscription", "project"]

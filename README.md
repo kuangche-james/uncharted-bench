@@ -17,3 +17,14 @@ The first milestone will use a fixed dataset and a Pydantic AI agent. The verifi
 5. **Compare like runs.** Change one component at a time where possible. Report correctness alongside latency, usage, and retries.
 
 This repository currently contains the research outline. The workload and verifier are planned work.
+
+## Run the checks
+
+You need [uv](https://docs.astral.sh/uv/), Git, curl and PostgreSQL. No key or account is needed, and no model is called.
+
+```sh
+uv run --locked --all-groups pytest   # notebooks in simulation mode, and tests of the security checks
+scripts/security-checks               # Ruff, pip-audit, gitleaks and zizmor
+```
+
+CI runs both on every pull request, and adds CodeQL. The first run downloads the pinned tools, and pip-audit reads public vulnerability data.

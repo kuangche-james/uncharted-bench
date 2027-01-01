@@ -1,0 +1,37 @@
+[project]
+name = "uncharted-bench"
+version = "0.0.0"
+description = "Checks for the UNCHARTED-Bench research notebooks"
+requires-python = ">=3.14"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "pip-audit==2.10.1",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+    "zizmor==1.34.0",
+]
+# What the committed notebooks install with %pip, plus what runs them in CI.
+notebooks = [
+    "httpx==0.28.1",
+    "ipykernel",
+    "nbclient",
+    "numpy",
+    "psycopg[binary]==3.3.11",
+    "pydantic-ai-slim[openrouter]==2.85.0",
+]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+# Notebooks stop on a failed assert, and keep short imports and lambdas.
+"notebooks/**" = ["E401", "E731", "S101"]
+# Starts a temporary PostgreSQL server with fixed commands. No outside input reaches the shell.
+"notebooks/edition-01/03_retrieval_engineering.ipynb" = ["S602", "S603", "S607"]
+# Tests assert, and run git and the check script with fixed arguments.
+"tests/**" = ["S101", "S603", "S607"]

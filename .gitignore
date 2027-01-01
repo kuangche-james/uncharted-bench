@@ -1,0 +1,6 @@
+.env
+.venv/
+.tools/
+private/
+artifacts/
+__pycache__/

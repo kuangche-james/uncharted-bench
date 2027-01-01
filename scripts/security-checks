@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# Security checks shared by CI and the security-gate skill. Needs uv, git and curl, and no credentials.
+#
+#   scripts/security-checks              run every check
+#   scripts/security-checks ruff zizmor  run only these
+#
+# It checks the Git repository you run it from. Exit status: 0 all passed, 1 a check failed, 2 wrong usage.
+# CodeQL runs only in .github/workflows/ci.yml.
+set -uo pipefail
+
+home=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+target=$(git rev-parse --show-toplevel) || exit 2
+cd "$target" || exit 2
+tmp=$(mktemp -d) || exit 2
+trap 'rm -rf "$tmp"' EXIT
+
+tool() { uv run --quiet --project "$home" --locked --only-group dev -- "$@"; }
+
+# gitleaks has no Python package, so fetch a pinned release and check its SHA-256.
+GITLEAKS_VERSION=8.30.1
+find_gitleaks() {
+  local platform sum archive
+  case "$(uname -s)-$(uname -m)" in
+    Linux-x86_64)  platform=linux_x64 sum=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb ;;
+    Linux-aarch64) platform=linux_arm64 sum=e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080 ;;
+    Darwin-arm64)  platform=darwin_arm64 sum=b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5 ;;
+    Darwin-x86_64) platform=darwin_x64 sum=dfe101a4db2255fc85120ac7f3d25e4342c3c20cf749f2c20a18081af1952709 ;;
+    *) echo "No pinned gitleaks for $(uname -sm)" >&2; return 1 ;;
+  esac
+  gitleaks="$home/.tools/gitleaks-$GITLEAKS_VERSION"
+  [[ -x "$gitleaks" ]] && return 0
+  archive="$tmp/gitleaks.tar.gz"
+  curl -fsSL --retry 3 --max-time 120 -o "$archive" \
+    "https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS_VERSION/gitleaks_${GITLEAKS_VERSION}_$platform.tar.gz" || return 1
+  python3 -c 'import hashlib, sys; sys.exit(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest() != sys.argv[2])' \
+    "$archive" "$sum" || { echo "gitleaks checksum mismatch" >&2; return 1; }
+  tar -xzf "$archive" -C "$tmp" gitleaks && mkdir -p "$home/.tools" && mv "$tmp/gitleaks" "$gitleaks"
+}
+
+check_ruff() { tool ruff check --no-cache --config "$home/pyproject.toml" .; }
+
+check_pip_audit() {
+  [[ -f uv.lock ]] || { echo "uv.lock is missing" >&2; return 1; }
+  uv export --quiet --locked --all-groups --no-emit-project --format requirements-txt -o "$tmp/requirements.txt" > /dev/null &&
+    tool pip-audit --progress-spinner off --disable-pip --require-hashes -r "$tmp/requirements.txt"
+}
+
+check_gitleaks() {
+  # A shallow clone would hide old commits and still pass.
+  [[ "$(git rev-parse --is-shallow-repository)" == false ]] || { echo "Full Git history is needed: git fetch --unshallow" >&2; return 1; }
+  find_gitleaks || return 1
+  local failed=0 options=(--config "$home/.gitleaks.toml" --redact --no-banner --log-level warn --verbose)
+  echo "History:"
+  "$gitleaks" git "${options[@]}" --log-opts=--all . || failed=1
+  echo "Files, including uncommitted ones:"
+  mkdir "$tmp/files"
+  git ls-files -z --cached --others --exclude-standard | while IFS= read -r -d '' file; do
+    [[ -f "$file" && ! -L "$file" ]] || continue
+    mkdir -p "$tmp/files/$(dirname "$file")" && cp "$file" "$tmp/files/$file" || exit 1
+  done || return 1
+  "$gitleaks" dir "${options[@]}" "$tmp/files" || failed=1
+  return "$failed"
+}
+
+check_zizmor() {
+  [[ -d .github/workflows ]] || { echo "No workflows"; return 0; }
+  tool zizmor --offline --no-progress --config "$home/.github/zizmor.yml" .github
+}
+
+all=(ruff pip-audit gitleaks zizmor)
+[[ $# -gt 0 ]] || set -- "${all[@]}"
+for name in "$@"; do
+  [[ " ${all[*]} " == *" $name "* ]] || { echo "Unknown check: $name. Choose from: ${all[*]}" >&2; exit 2; }
+done
+
+failures=()
+for name in "$@"; do
+  echo "== $name"
+  "check_${name//-/_}" || failures+=("$name")
+done
+
+echo
+if [[ ${#failures[@]} -gt 0 ]]; then
+  echo "FAILED: ${failures[*]}"
+  exit 1
+fi
+echo "PASSED: $*"
